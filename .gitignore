@@ -1,0 +1,13 @@
+﻿# Python pyRevit caches
+*.pyc
+__pycache__/
+
+# C# build artifacts
+bin/
+obj/
+*.suo
+*.user
+
+# OS generated files
+.DS_Store
+Thumbs.db

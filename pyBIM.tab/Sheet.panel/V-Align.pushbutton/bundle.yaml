@@ -1,0 +1,13 @@
+title: V-Align
+
+tooltip: |
+  Detail Mode : Place Views with automatic Detail Numbering.
+  ________________________________________________________
+  Detail --> Select Reference Sheet --> Select Target Sheets --> Done!
+  
+  Version: 2.0.1
+
+author: Arshad Paloli
+icon: icon.png
+version: 2.0.1
+help_url: ""

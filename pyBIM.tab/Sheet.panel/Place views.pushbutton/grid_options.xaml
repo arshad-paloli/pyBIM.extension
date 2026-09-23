@@ -1,0 +1,109 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Grid Placement Setup" Height="460" Width="380" 
+        ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner">
+    
+    <Window.Resources>
+        <DropShadowEffect x:Key="NeoDarkShadow" BlurRadius="10" Color="#D1D9E6" Direction="315" ShadowDepth="4" Opacity="0.8"/>
+
+        <Style x:Key="NeoIconButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="#EEF2F7" CornerRadius="15" Effect="{StaticResource NeoDarkShadow}" BorderThickness="1" BorderBrush="#FFFFFF">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#F7DDDD"/>
+                                <Setter Property="Foreground" Value="#C0392B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RoundedNeoButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#4A5568"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="#EEF2F7" CornerRadius="10" Margin="1" Effect="{StaticResource NeoDarkShadow}" BorderThickness="1" BorderBrush="#FFFFFF">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,2"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect BlurRadius="4" Color="#FFFFFF" Direction="135" ShadowDepth="1" Opacity="1"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#EEF2F7" CornerRadius="18" Margin="12" Effect="{StaticResource NeoDarkShadow}" BorderThickness="1" BorderBrush="#FFFFFF">
+        <DockPanel LastChildFill="True">
+
+            <!-- Title Bar -->
+            <Border DockPanel.Dock="Top" Background="Transparent" CornerRadius="17,17,0,0" Padding="15,10,15,10" MouseLeftButtonDown="OnHeaderDrag">
+                <Grid>
+                    <TextBlock Text="Grid Layout Setup" FontSize="14" FontWeight="Bold" Foreground="#2D3748" VerticalAlignment="Center"/>
+                    <Button Content="&#x2715;" Click="OnCancelClicked" Style="{StaticResource NeoIconButton}" HorizontalAlignment="Right"/>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Height="1" Background="#DDE3EC" Margin="15,0,15,0"/>
+
+            <StackPanel Margin="20">
+                <!-- Grid Option -->
+                <TextBlock Text="Grid Matrix (Cols x Rows)" FontWeight="Bold" Foreground="#4A5568" FontSize="12" Margin="0,0,0,5"/>
+                <Border Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="32" Margin="0,0,0,15">
+                    <ComboBox x:Name="cmbGrid" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Padding="10,0"/>
+                </Border>
+
+                <!-- Horizontal Offset -->
+                <TextBlock Text="Horizontal Offset from Top-Left" FontWeight="Bold" Foreground="#4A5568" FontSize="12" Margin="0,0,0,5"/>
+                <Border Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="32" Margin="0,0,0,15">
+                    <TextBox x:Name="tbOffsetX" Text="0" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Padding="10,0"/>
+                </Border>
+                
+                <!-- Vertical Offset -->
+                <TextBlock Text="Vertical Offset from Top-Left" FontWeight="Bold" Foreground="#4A5568" FontSize="12" Margin="0,0,0,5"/>
+                <Border Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="32" Margin="0,0,0,15">
+                    <TextBox x:Name="tbOffsetY" Text="0" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Padding="10,0"/>
+                </Border>
+
+                <!-- Gap Between Views -->
+                <TextBlock Text="Gap Between Views" FontWeight="Bold" Foreground="#4A5568" FontSize="12" Margin="0,0,0,5"/>
+                <Border Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="32" Margin="0,0,0,25">
+                    <TextBox x:Name="tbGap" Text="1" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Padding="10,0"/>
+                </Border>
+
+                <!-- Action Buttons -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="Clear Grid" Click="OnCancelClicked" Style="{StaticResource RoundedNeoButton}" Height="36" Margin="0,0,5,0" Foreground="#64748B"/>
+                    <Button Grid.Column="1" x:Name="btnSave" Content="Save Grid Settings" Click="OnSaveClicked" Style="{StaticResource RoundedNeoButton}" Height="36" Margin="5,0,0,0" Foreground="#2980B9"/>
+                </Grid>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

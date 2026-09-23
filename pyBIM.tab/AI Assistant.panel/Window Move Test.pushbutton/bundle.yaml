@@ -1,0 +1,5 @@
+title: Move Test
+tooltip: >
+  Diagnostic only, iteration 2. Borderless window with manual Left/Top
+  drag, no visual effects, no Revit API / network code. Tests whether
+  "borderless + manual drag" specifically is the crash trigger.

@@ -1,0 +1,6 @@
+title: Smart Rerouter
+tooltip: Detect MEP clashes in the active view and reroute them around obstacles
+author: Arshad Paloli
+
+engine:
+    persistent: true

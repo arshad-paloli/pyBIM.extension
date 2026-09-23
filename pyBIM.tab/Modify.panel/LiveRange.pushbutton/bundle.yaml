@@ -1,0 +1,7 @@
+title: Live Range
+tooltip: |
+  Snap selected objects to the ceiling vertically.
+  Note: Does not align element rotation to sloped ceilings.
+author: Arshad P
+version: "2.0"
+help_url: ""

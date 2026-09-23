@@ -1,0 +1,215 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Live View Range" Height="610" Width="320" 
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" Closed="OnWindowClosed"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <ResourceDictionary>
+            <!-- Core Colors -->
+            <Color x:Key="ShadowColor">#D1D9E6</Color>
+            <SolidColorBrush x:Key="BgMainBrush" Color="#EEF2F7"/>
+            <SolidColorBrush x:Key="BgWhiteBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="BorderLightBrush" Color="#CBD5E1"/>
+            <SolidColorBrush x:Key="SeparatorBrush" Color="#DDE3EC"/>
+            
+            <!-- Text Colors -->
+            <SolidColorBrush x:Key="TextDarkBrush" Color="#2D3748"/>
+            <SolidColorBrush x:Key="TextMediumBrush" Color="#4A5568"/>
+            <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8"/>
+            <SolidColorBrush x:Key="TextFaintBrush" Color="#A0AEC0"/>
+            
+            <!-- Accent Colors -->
+            <SolidColorBrush x:Key="IconBrush" Color="#64748B"/>
+            <SolidColorBrush x:Key="HoverBgBrush" Color="#F7DDDD"/>
+            <SolidColorBrush x:Key="BrandRedBrush" Color="#C0392B"/>
+            <SolidColorBrush x:Key="BrandBlueBrush" Color="#3182CE"/>
+            <SolidColorBrush x:Key="ToggleHoverBgBrush" Color="#F1F5F9"/>
+            <SolidColorBrush x:Key="ToggleCheckedBgBrush" Color="#E2E8F0"/>
+            
+            <!-- Effects & Styles -->
+            <DropShadowEffect x:Key="NeoDarkShadow" BlurRadius="10" Color="{StaticResource ShadowColor}" Direction="315" ShadowDepth="4" Opacity="0.8"/>
+            
+            <Style x:Key="NeoIconButton" TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource IconBrush}"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Width" Value="24"/>
+                <Setter Property="Height" Value="24"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bg" Background="{StaticResource BgMainBrush}" CornerRadius="12"
+                                    Effect="{StaticResource NeoDarkShadow}"
+                                    BorderThickness="1" BorderBrush="{StaticResource BgWhiteBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bg" Property="Background" Value="{StaticResource HoverBgBrush}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="NeoTextBox" TargetType="TextBox">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="10,0"/>
+                <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+
+            <Style x:Key="UnlimitedToggle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="0,7,7,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource ToggleHoverBgBrush}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource BrandBlueBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource ToggleCheckedBgBrush}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Background="{StaticResource BgMainBrush}" CornerRadius="18" Margin="12"
+            Effect="{StaticResource NeoDarkShadow}"
+            BorderThickness="1" BorderBrush="{StaticResource BgWhiteBrush}">
+        <DockPanel LastChildFill="True">
+
+            <Border DockPanel.Dock="Top" Background="{StaticResource BgMainBrush}" CornerRadius="17,17,0,0"
+                    Padding="15,12,12,10" MouseLeftButtonDown="OnHeaderDrag">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource BgMainBrush}"
+                                Effect="{StaticResource NeoDarkShadow}"
+                                BorderThickness="1" BorderBrush="{StaticResource BgWhiteBrush}" Margin="0,0,10,0">
+                            <Image x:Name="UI_Icon" Margin="4" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Live View Range" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Content="&#x2715;" Click="OnCloseClicked"
+                            Style="{StaticResource NeoIconButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            FontSize="10" ToolTip="Close"/>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource SeparatorBrush}" Margin="15,0,15,0"/>
+
+            <Grid Margin="15,10,15,5">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> 
+                    <RowDefinition Height="*"/>    
+                    <RowDefinition Height="Auto"/> 
+                    <RowDefinition Height="Auto"/> 
+                    <RowDefinition Height="Auto"/> 
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="Top Clip (above Cut Plane):" Foreground="{StaticResource TextMediumBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <Border Background="{StaticResource BgWhiteBrush}" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource BorderLightBrush}" Height="30">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="30"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TopOffsetInput" Grid.Column="0" Style="{StaticResource NeoTextBox}"/>
+                            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{StaticResource BorderLightBrush}">
+                                <ToggleButton x:Name="TopUnlimitedToggle" Content="∞" Style="{StaticResource UnlimitedToggle}" 
+                                              ToolTip="Set to Unlimited" Click="OnTopUnlimitedToggled"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Row="1" Background="{StaticResource BgMainBrush}" CornerRadius="12" Padding="10" Margin="0,5,0,15" Effect="{StaticResource NeoDarkShadow}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Cut Plane Offset" Grid.Row="0" HorizontalAlignment="Center" Foreground="{StaticResource TextMediumBrush}" FontWeight="Bold" FontSize="12" Margin="0,0,0,10"/>
+                        
+                        <Grid Grid.Row="1" HorizontalAlignment="Center" Width="140">
+                            <Slider x:Name="CutPlaneSlider" Orientation="Vertical"
+                                    Height="180" Width="30" HorizontalAlignment="Center"
+                                    TickFrequency="0.25" IsSnapToTickEnabled="False" 
+                                    ValueChanged="OnSliderValueChanged"/>
+
+                            <Canvas x:Name="CutValueCanvas" Width="140" Height="180" HorizontalAlignment="Center">
+                                <Border x:Name="CutValueBorder" Background="{StaticResource BgWhiteBrush}" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderLightBrush}" 
+                                        Width="75" Height="26" Canvas.Left="75" Canvas.Top="77">
+                                    <TextBox x:Name="CutPlaneValueInput" Text="Loading..." 
+                                             Style="{StaticResource NeoTextBox}" HorizontalContentAlignment="Center"
+                                             LostFocus="OnCutPlaneValueCommitted"
+                                             KeyDown="OnCutPlaneValueKeyDown"/>
+                                </Border>
+                            </Canvas>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                            <TextBlock x:Name="MinLevelLabel" Text="Min: --" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,15,0"/>
+                            <TextBlock x:Name="MaxLevelLabel" Text="Max: --" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Row="2" Margin="0,0,0,15">
+                    <TextBlock Text="Bottom Clip (below Cut Plane):" Foreground="{StaticResource TextMediumBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <Border Background="{StaticResource BgWhiteBrush}" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource BorderLightBrush}" Height="30">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="30"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="BottomOffsetInput" Grid.Column="0" Style="{StaticResource NeoTextBox}"/>
+                            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{StaticResource BorderLightBrush}">
+                                <ToggleButton x:Name="BotUnlimitedToggle" Content="∞" Style="{StaticResource UnlimitedToggle}" 
+                                              ToolTip="Set to Unlimited" Click="OnBotUnlimitedToggled"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Margin="0,5,0,15">
+                    <CheckBox x:Name="GraphicsOverrideCheckBox" Content="Highlight cutting elements (red)" Foreground="{StaticResource TextMediumBrush}" FontSize="11" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="Mini3DCheckBox" Content="3D mini window (experimental)" Foreground="{StaticResource TextMediumBrush}" FontSize="11"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="4" HorizontalAlignment="Center" Margin="0,5,0,0">
+                    <TextBlock Text="pyBIM" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="created by: Arshad Paloli" FontSize="10" FontStyle="Italic" Foreground="{StaticResource TextFaintBrush}" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

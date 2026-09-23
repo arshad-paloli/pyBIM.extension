@@ -1,0 +1,14 @@
+title: Renumber Views
+
+tooltip: |
+  Renumber views in the current sheet in numerical order.
+
+  - Select Sheets
+  - Click on Renumber Views
+  - Done! Numbers of the views in the current sheet update automatically.
+
+  Version: 1.0
+
+author: Arshad Paloli
+version: 1.0
+icon: icon.png

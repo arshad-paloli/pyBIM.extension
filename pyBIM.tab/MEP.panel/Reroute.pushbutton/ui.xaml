@@ -1,0 +1,398 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Smart Rerouter" Height="720" Width="1000"
+        ResizeMode="NoResize"
+        MinHeight="720" MaxHeight="720" MinWidth="1000" MaxWidth="1000"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Closed="window_closed">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="NeoDarkShadow" BlurRadius="10" Color="#D1D9E6" Direction="315" ShadowDepth="4" Opacity="0.8"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8"/>
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#1E40AF"/>
+        <SolidColorBrush x:Key="LabelBrush" Color="#4A5568"/>
+        <SolidColorBrush x:Key="HeadingBrush" Color="#2D3748"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#94A3B8"/>
+
+        <!-- ============ NEO CARD ============ -->
+        <Style x:Key="NeoCard" TargetType="Border">
+            <Setter Property="Background" Value="#EEF2F7"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="Effect" Value="{StaticResource NeoDarkShadow}"/>
+        </Style>
+
+        <!-- ============ PRIMARY ACTION BUTTON ============ -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bdr" Background="{TemplateBinding Background}" CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bdr" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bdr" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ NEO SECONDARY BUTTON (export) ============ -->
+        <Style x:Key="NeoButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#4A5568"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="#EEF2F7" CornerRadius="10" Margin="1" Effect="{StaticResource NeoDarkShadow}"
+                                BorderThickness="1" BorderBrush="#FFFFFF">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect BlurRadius="4" Color="#FFFFFF" Direction="135" ShadowDepth="1" Opacity="1"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ============ NEO ICON BUTTON (close) ============ -->
+        <Style x:Key="NeoIconButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="#EEF2F7" CornerRadius="15"
+                                Effect="{StaticResource NeoDarkShadow}"
+                                BorderThickness="1" BorderBrush="#FFFFFF">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#FDE2E2"/>
+                                <Setter Property="Foreground" Value="#C0392B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="4" Color="#FFFFFF" Direction="135" ShadowDepth="1" Opacity="1"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ LOCK TOGGLE ============ -->
+        <Style x:Key="LockToggle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="lockBdr" Width="38" Height="38" CornerRadius="12" Background="#EEF2F7"
+                                Effect="{StaticResource NeoDarkShadow}" BorderThickness="1" BorderBrush="White">
+                            <TextBlock x:Name="lockIcon" Text="&#xE785;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                       Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="lockIcon" Property="Text" Value="&#xE72E;"/>
+                                <Setter TargetName="lockIcon" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="lockBdr" Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ FIELD TEXTBOX / COMBOBOX ============ -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource HeadingBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource HeadingBrush}"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource LabelBrush}"/>
+        </Style>
+
+        <!-- ============ CLASH LISTBOX ITEM ============ -->
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="itemBdr" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}" Margin="4,2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="itemBdr" Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="itemBdr" Property="Background" Value="#D6E4F5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer margin gives the drop shadow room to render -->
+    <Border Background="#EEF2F7" CornerRadius="18" Margin="12"
+            Effect="{StaticResource NeoDarkShadow}"
+            BorderThickness="1" BorderBrush="#FFFFFF">
+        <DockPanel LastChildFill="True">
+
+            <!-- Custom title bar -->
+            <Border DockPanel.Dock="Top" Background="#EEF2F7" CornerRadius="17,17,0,0"
+                    Padding="20,14,14,10" MouseLeftButtonDown="OnHeaderDrag">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Border Width="30" Height="30" CornerRadius="9" Background="#EEF2F7"
+                                Effect="{StaticResource NeoDarkShadow}"
+                                BorderThickness="1" BorderBrush="#FFFFFF" Margin="0,0,12,0">
+                            <TextBlock Text="RC" FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Smart Rerouter"
+                                       FontSize="14" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}"/>
+                            <TextBlock Text="Review MEP clashes in the active view and reroute automatically"
+                                       FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Content="&#x2715;" Click="OnCloseClicked"
+                            Style="{StaticResource NeoIconButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            FontSize="12" ToolTip="Close"/>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Height="1" Background="#DDE3EC" Margin="18,0,18,0"/>
+
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- ============ HORIZONTAL SPLIT ============ -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT: REROUTE SETTINGS -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Reroute Settings" FontWeight="Bold" FontSize="14" Foreground="{StaticResource HeadingBrush}" Grid.Row="0" Margin="2,0,0,10"/>
+
+                        <Border Grid.Row="1" Style="{StaticResource NeoCard}" Padding="20">
+                            <StackPanel>
+
+                                <!-- Side Selection -->
+                                <TextBlock Text="Reroute Side" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="direction_combo" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,20">
+                                    <ComboBoxItem Content="Top"/>
+                                    <ComboBoxItem Content="Bottom"/>
+                                    <ComboBoxItem Content="Left"/>
+                                    <ComboBoxItem Content="Right"/>
+                                </ComboBox>
+
+                                <!-- Clearance + Reroute Clearance, bracketed by a synced lock -->
+                                <Grid Margin="0,0,0,20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="128"/>
+                                        <ColumnDefinition Width="26"/>
+                                        <ColumnDefinition Width="46"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Clearance (mm)" Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Margin="0,0,6,6"/>
+                                    <TextBox x:Name="clearance_input" Text="50" Grid.Row="1" Grid.Column="0"
+                                             Width="100" HorizontalAlignment="Left" Margin="0,0,0,16" TextChanged="clearance_changed"/>
+
+                                    <TextBlock Text="Reroute Clearance (mm)" Grid.Row="2" Grid.Column="0" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Margin="0,0,6,6"/>
+                                    <TextBox x:Name="reroute_clearance_input" Text="50" Grid.Row="3" Grid.Column="0"
+                                             Width="100" HorizontalAlignment="Left" TextChanged="reroute_clearance_changed"/>
+
+                                    <TextBlock Text="}" Grid.Row="1" Grid.RowSpan="3" Grid.Column="1"
+                                               FontSize="44" FontWeight="Light" Foreground="{StaticResource MutedBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                    <CheckBox x:Name="lock_checkbox" Grid.Row="1" Grid.RowSpan="3" Grid.Column="2"
+                                              IsChecked="True" Style="{StaticResource LockToggle}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              ToolTip="Sync with reroute clearance"/>
+                                </Grid>
+
+                                <!-- Elbow Selection -->
+                                <TextBlock Text="Elbow Fitting" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="fitting_combo" SelectedIndex="0" DisplayMemberPath="Name" HorizontalAlignment="Stretch"/>
+
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- RIGHT: CLASH LIST -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="2,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="220"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Detected Clashes in Active View" FontWeight="Bold" FontSize="14"
+                                       Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center"/>
+
+                            <Border Grid.Column="1" Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="30">
+                                <Grid>
+                                    <TextBlock x:Name="clash_filter_hint" Text="Filter clashes..." Foreground="#A0AEC0"
+                                               FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                                    <TextBox x:Name="clash_filter_box" Background="Transparent" BorderThickness="0"
+                                             VerticalContentAlignment="Center" Padding="10,0" FontSize="12"
+                                             TextChanged="clash_filter_changed"
+                                             ToolTip="Type to filter the clash list by category or element ID"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="1" Style="{StaticResource NeoCard}" Padding="10">
+                            <ListBox x:Name="clash_list" DisplayMemberPath="Name" SelectionChanged="clash_selection_changed"
+                                     BorderThickness="0" Background="Transparent" FontSize="13"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- ============ EXPORT ROW ============ -->
+                <Grid Grid.Row="1" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" x:Name="export_status_text" Text=""
+                               VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#CBD5E1" Height="36" Margin="0,0,10,0">
+                        <ComboBox x:Name="export_format_combo" Width="190" Background="Transparent" BorderThickness="0"
+                                  VerticalContentAlignment="Center" Padding="10,0" SelectedIndex="0"
+                                  ToolTip="Choose the report format for the currently listed clashes">
+                            <ComboBoxItem Content="CSV / Excel (.csv)"/>
+                            <ComboBoxItem Content="HTML Report (.html)"/>
+                            <ComboBoxItem Content="PDF (via Browser Print)"/>
+                        </ComboBox>
+                    </Border>
+
+                    <Button Grid.Column="2" x:Name="export_button" Content="&#x1F4E4; Export Report" Click="export_clashes"
+                            Style="{StaticResource NeoButton}" Width="160" Height="36" FontSize="12.5"
+                            ToolTip="Save a report of the currently listed clashes"/>
+                </Grid>
+
+                <!-- ============ EXECUTE BUTTON ============ -->
+                <Button Content="Execute Reroute" Grid.Row="2" Height="48" Margin="0,16,0,0"
+                        Style="{StaticResource PrimaryButton}" Click="run_reroute"/>
+
+                <!-- ============ FOOTER ============ -->
+                <Grid Grid.Row="3" Margin="2,14,2,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="pyBIM" FontSize="13" FontWeight="Bold"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+
+                    <Border Grid.Column="1" Height="1" Background="#DDE3EC" VerticalAlignment="Center" Margin="14,0,14,0"/>
+
+                    <TextBlock Grid.Column="2" Text="created by: Arshad Paloli" FontSize="11" FontStyle="Italic"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                </Grid>
+            </Grid>
+
+        </DockPanel>
+    </Border>
+</Window>

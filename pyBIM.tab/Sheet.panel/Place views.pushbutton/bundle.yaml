@@ -1,0 +1,21 @@
+title: Place Views
+
+tooltip: |
+  Place views using listed grids.
+
+  - Select/Search/Create new Target Sheets
+  - Search and filter views
+  - Populate detail number and view scale
+
+  Version: 2.0
+
+  What is new:
+  - Search Target sheets and views
+  - Grid Setup
+  - Multiple Selection
+  - Auto populate view scales on multiple selection
+  - Improved and fresh UI
+
+author: Arshad Paloli
+version: 2.0
+icon: icon.png

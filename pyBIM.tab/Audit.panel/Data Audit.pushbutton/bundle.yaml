@@ -1,0 +1,40 @@
+# ==========================================
+# pyRevit Button Configuration & Metadata
+# ==========================================
+title: "Data\nAudit"
+tooltip: "Check Requirements with Data Audit Dashboard"
+author: "Arshad Paloli"
+version: "1.1.0"
+description: >
+  A comprehensive Architectural BIM automation tool to audit model elements
+  against BEP requirements prior to IFC export. Features live data validation,
+  batch parameter updating, a searchable multi-select requirement filter,
+  and multi-format report generation (.csv, .html).
+included_requirements:
+  Walls:
+    - "IFC_Type_Mark (Instance)"
+    - "Function (Type)"
+    - "AcousticRating (Type)"
+    - "Fire Rating (Type)"
+    - "OmniClass (Type)"
+  Doors_and_Windows:
+    - "Fire Rating (Type)"
+    - "IsExternal (Type)"
+    - "AcousticRating (Type)"
+  Rooms:
+    - "Room Number (Instance)"
+    - "Room Name (Instance)"
+    - "Occupancy (Instance)"
+    - "Department (Instance)"
+  MEP_Spaces:
+    - "Space Number (Instance)"
+    - "Space Name (Instance)"
+    - "Occupancy (Instance)"
+  Floors_and_Roofs:
+    - "Fire Rating (Type)"
+    - "LoadBearing (Type)"
+    - "Combustible (Type)"
+    - "ThermalTransmittance (Type)"
+    - "OmniClass (Type)"
+min_revit_version: 2021
+max_revit_version: 2026
