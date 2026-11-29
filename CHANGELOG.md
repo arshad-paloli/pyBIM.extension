@@ -1,8 +1,7 @@
-# pyBIM v1.1.0 Update
+# pyBIM v1.2.0 Update
 
-### ✨ What's New
-* **Automated Updates:** The team will now receive background notifications when a new update is available!
-* **Release Notes:** You can now see this exact window after updating so you know what tools changed.
+### 🧹 Removed Tools
+* **AI Assistant panel** (Chat and Window Move Test) has been removed.
+* **Auto Dimension panel** (Auto DIM) has been removed.
 
-### 🐛 Bug Fixes
-* Fixed an issue with hidden file extensions blocking the startup script.
+After updating, reload pyRevit and these panels will no longer appear in the pyBIM tab. All other tools are unchanged.
