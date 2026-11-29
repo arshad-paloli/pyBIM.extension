@@ -1,0 +1,5 @@
+# Button order inside the pyBIM Info dropdown
+layout:
+  - About
+  - Update
+  - Reload

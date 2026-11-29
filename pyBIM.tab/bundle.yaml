@@ -1,0 +1,8 @@
+# Panel order in the pyBIM tab (Help first, then the rest alphabetically)
+layout:
+  - Help
+  - Audit
+  - ISO19650_Setup
+  - MEP
+  - Modify
+  - Sheet
