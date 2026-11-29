@@ -24,10 +24,17 @@ from Autodesk.Revit.DB import (
 )
 from Autodesk.Revit.UI import TaskDialog, Selection
 
-# WPF / Windows references for absolute path imaging
-clr.AddReference("PresentationCore")
-from System import Uri, UriKind
-from System.Windows.Media.Imaging import BitmapImage, BitmapCacheOption
+# WPF / Windows references for the logo image.
+# NOTE: 'from System import Uri' fails on Revit 2025+ (.NET 8) because Uri lives in
+# System.Private.Uri, so the logo is loaded from a stream instead (works on 2024-2026).
+# The logo is cosmetic, so a failure here must never stop the tool from running.
+try:
+    clr.AddReference("PresentationCore")
+    from System.IO import FileStream, FileMode, FileAccess, FileShare
+    from System.Windows.Media.Imaging import BitmapImage, BitmapCacheOption
+    HAS_BITMAP = True
+except Exception:
+    HAS_BITMAP = False
 
 # pyRevit
 from pyrevit import revit, script, forms
@@ -54,19 +61,22 @@ class ConfigForm(forms.WPFWindow):
         script_dir = os.path.dirname(__file__)
         icon_path = os.path.join(script_dir, "ui_logo.png")
         
-        if os.path.exists(icon_path):
+        if HAS_BITMAP and os.path.exists(icon_path):
+            stream = None
             try:
+                stream = FileStream(icon_path, FileMode.Open, FileAccess.Read, FileShare.Read)
                 bitmap = BitmapImage()
                 bitmap.BeginInit()
-                bitmap.UriSource = Uri(icon_path, UriKind.Absolute)
-                bitmap.CacheOption = BitmapCacheOption.OnLoad
+                bitmap.CacheOption = BitmapCacheOption.OnLoad  # read fully, then release the file
+                bitmap.StreamSource = stream
                 bitmap.EndInit()
-                
+                bitmap.Freeze()
                 self.logo_img.Source = bitmap
             except Exception as e:
                 print("DEBUG: Image found, but failed to load into WPF. Error: {}".format(e))
-        else:
-            print("DEBUG: Image not found. Make sure you named the copy 'ui_logo.png'. Looking for: {}".format(icon_path))
+            finally:
+                if stream is not None:
+                    stream.Close()
 
         self.selected_categories = []
         self.target_parameter = "Offset from Host"
@@ -119,6 +129,13 @@ def set_parameter_value(param, value):
     if param.StorageType == StorageType.Double: return param.Set(value)
     elif param.StorageType == StorageType.Integer: return param.Set(int(value))
     return False
+
+def element_id_value(element_id):
+    """ElementId.IntegerValue was removed in Revit 2026; .Value exists from 2024."""
+    try:
+        return element_id.Value
+    except Exception:
+        return element_id.IntegerValue
 
 def get_category_name(element):
     if hasattr(element, "Category") and element.Category:
@@ -229,7 +246,7 @@ def main():
                         fam, typ = "?", "?"
                         
                     report_item = ReportItem(
-                        el_id=str(el.Id.IntegerValue),
+                        el_id=str(element_id_value(el.Id)),
                         cat=get_category_name(el),
                         fam=fam,
                         typ=typ,
