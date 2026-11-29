@@ -8,7 +8,7 @@ import wpf
 from System.Windows.Media.Imaging import BitmapImage
 from System.Windows.Media import Brushes
 from System.Windows.Input import Key
-from System import Uri
+from pybim_compat import load_bitmap, element_id_value
 
 doc = revit.doc
 
@@ -200,7 +200,7 @@ class CreateSheetUI(forms.WPFWindow):
                 t_param = tb.get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM)
                 
                 f_name = f_param.AsString() if f_param else "TitleBlock"
-                t_name = t_param.AsString() if t_param else str(tb.Id.IntegerValue)
+                t_name = t_param.AsString() if t_param else str(element_id_value(tb.Id))
                 
                 self.tb_map["{} - {}".format(f_name, t_name)] = tb
             except Exception:
@@ -245,7 +245,9 @@ class ViewPlacerUI(forms.WPFWindow):
         
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         if os.path.exists(icon_path):
-            self.imgIcon.Source = BitmapImage(Uri(icon_path))
+            icon_src = load_bitmap(icon_path)
+            if icon_src is not None:
+                self.imgIcon.Source = icon_src
 
         self.views = collect_unplaced_views(doc)
         if not self.views:

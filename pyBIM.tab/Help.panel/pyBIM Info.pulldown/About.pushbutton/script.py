@@ -3,7 +3,7 @@ from pyrevit import forms
 
 __title__ = "About pyBIM"
 __author__ = "Arshad Paloli"
-__version__ = "1.0.0"
+__version__ = "1.2.0"
 
 def show_about():
     about_text = (

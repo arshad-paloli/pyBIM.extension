@@ -17,6 +17,7 @@ clr.AddReference("System")
 
 from System.ComponentModel import INotifyPropertyChanged, PropertyChangedEventArgs
 from pyrevit import DB
+from pybim_compat import element_id_value
 
 
 # When True, a requirement is also raised for elements whose parameter is not
@@ -298,8 +299,8 @@ class AuditResult(NotifyBase):
     def __init__(self, element, spec, doc=None, note=None):
         NotifyBase.__init__(self)
 
-        self.IdInt = element.Id.IntegerValue
-        self.IdStr = str(element.Id.IntegerValue)
+        self.IdInt = element_id_value(element.Id)
+        self.IdStr = str(element_id_value(element.Id))
         self.Level = get_level_name(doc, element)
 
         try:
@@ -515,7 +516,7 @@ def _check_category(doc, bic_name, specs, element_filter=None):
         try:
             type_id = el.GetTypeId()
             if type_id and type_id != DB.ElementId.InvalidElementId:
-                key = type_id.IntegerValue
+                key = element_id_value(type_id)
                 if key not in type_cache:
                     type_cache[key] = doc.GetElement(type_id)
                 el_type = type_cache[key]

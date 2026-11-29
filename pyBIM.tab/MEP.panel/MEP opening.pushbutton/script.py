@@ -12,7 +12,7 @@ from System.Windows.Controls import CheckBox
 from System.Windows import Thickness
 from System.Windows.Media import BrushConverter
 from System.Windows.Media.Imaging import BitmapImage
-from System import Uri
+from pybim_compat import load_bitmap, element_id_value
 from System.Collections.Generic import List
 from System.Data import DataTable
 from pyrevit import forms
@@ -86,7 +86,9 @@ class ReportWindow(forms.WPFWindow):
         self.populate_grid()
         
         if os.path.exists(ICON_PATH):
-            self.WindowIcon.Source = BitmapImage(Uri(ICON_PATH))
+            icon_src = load_bitmap(ICON_PATH)
+            if icon_src is not None:
+                self.WindowIcon.Source = icon_src
             
         self.ReportDataGrid.SelectionChanged += self.OnRowSelected
 
@@ -167,14 +169,14 @@ class ReportWindow(forms.WPFWindow):
             
             if bbox:
                 # Wall Opening (Always Rectangular via Native API)
-                if host.Category.Id.IntegerValue == int(BuiltInCategory.OST_Walls):
+                if element_id_value(host.Category.Id) == int(BuiltInCategory.OST_Walls):
                     min_pt = XYZ(bbox.Min.X - offset_ft, bbox.Min.Y - offset_ft, bbox.Min.Z - offset_ft)
                     max_pt = XYZ(bbox.Max.X + offset_ft, bbox.Max.Y + offset_ft, bbox.Max.Z + offset_ft)
                     safe_doc.Create.NewOpening(host, min_pt, max_pt)
                     row_view.Row["Status"] = "Fixed (Opening Created)"
                     
                 # Floor Opening (Capable of Circular Geometry)
-                elif host.Category.Id.IntegerValue == int(BuiltInCategory.OST_Floors):
+                elif element_id_value(host.Category.Id) == int(BuiltInCategory.OST_Floors):
                     host_bbox = host.get_BoundingBox(None)
                     z_val = host_bbox.Max.Z if host_bbox else bbox.Min.Z
                     
@@ -325,7 +327,9 @@ class NeomorphicWindow(forms.WPFWindow):
         self.populate_mep_categories()
 
         if os.path.exists(ICON_PATH):
-            self.WindowIcon.Source = BitmapImage(Uri(ICON_PATH))
+            icon_src = load_bitmap(ICON_PATH)
+            if icon_src is not None:
+                self.WindowIcon.Source = icon_src
 
     def OnHeaderDrag(self, sender, e):
         self.DragMove()

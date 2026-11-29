@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from pyrevit import revit, DB, forms
+from pybim_compat import element_id_value
 
 doc = revit.doc
 
@@ -31,7 +32,7 @@ if not viewports:
 # --------------------------------------------------
 # SORT BY PLACEMENT ORDER (ElementId)
 # --------------------------------------------------
-viewports_sorted = sorted(viewports, key=lambda vp: vp.Id.IntegerValue)
+viewports_sorted = sorted(viewports, key=lambda vp: element_id_value(vp.Id))
 
 
 # --------------------------------------------------

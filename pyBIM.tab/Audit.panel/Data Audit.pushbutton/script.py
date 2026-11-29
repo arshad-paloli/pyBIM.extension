@@ -517,12 +517,13 @@ class AuditWindow(forms.WPFWindow):
 
     def _apply_window_icon(self, folder):
         try:
-            from System import Uri, UriKind
-            from System.Windows.Media.Imaging import BitmapImage
+            from pybim_compat import load_bitmap
             for name in ("icon.png", "icon.ico", "icon.dark.png"):
                 path = os.path.join(folder, name)
                 if os.path.exists(path):
-                    image = BitmapImage(Uri(path, UriKind.Absolute))
+                    image = load_bitmap(path)
+                    if image is None:
+                        continue
                     self.Icon = image
                     # Chromeless windows draw no title bar, so mirror the icon
                     # into the custom header and hide the text fallback.

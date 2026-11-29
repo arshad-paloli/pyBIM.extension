@@ -6,7 +6,8 @@ import System  # NEW: Imported for Environment.TickCount
 clr.AddReference("System")
 clr.AddReference("PresentationCore")
 clr.AddReference("PresentationFramework")
-from System import Double, Uri, UriKind
+from System import Double
+from pybim_compat import element_id_value
 from System.IO import FileStream, FileMode, FileAccess
 from System.Windows.Controls import Canvas
 from System.Windows.Input import Key
@@ -486,7 +487,7 @@ class ViewRangeWindow(forms.WPFWindow):
             for el in collector:
                 try:
                     cat = el.Category
-                    if cat is None or cat.Id.IntegerValue not in target_cats:
+                    if cat is None or element_id_value(cat.Id) not in target_cats:
                         continue
                     bbox = el.get_BoundingBox(active_view)
                     if bbox is None:
@@ -541,7 +542,7 @@ class ViewRangeWindow(forms.WPFWindow):
                     break
                 try:
                     cat = el.Category
-                    if cat is None or cat.Id.IntegerValue not in target_cats:
+                    if cat is None or element_id_value(cat.Id) not in target_cats:
                         continue
 
                     bbox = el.get_BoundingBox(active_view)

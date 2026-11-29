@@ -3,7 +3,7 @@ import os
 from pyrevit import revit, DB, forms
 import wpf
 from System.Windows.Media.Imaging import BitmapImage
-from System import Uri
+from pybim_compat import load_bitmap
 
 doc = revit.doc
 
@@ -47,7 +47,9 @@ class VAlignUI(forms.WPFWindow):
         # 1. Load the Icon dynamically
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         if os.path.exists(icon_path):
-            self.imgIcon.Source = BitmapImage(Uri(icon_path))
+            icon_src = load_bitmap(icon_path)
+            if icon_src is not None:
+                self.imgIcon.Source = icon_src
 
         # 2. Map Sheets
         self.sheets = collect_sheets(doc)

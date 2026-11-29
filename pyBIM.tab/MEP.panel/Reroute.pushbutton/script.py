@@ -5,6 +5,7 @@ import System
 import System.Diagnostics
 from System.Collections.Generic import List
 from pyrevit import revit, DB, forms
+from pybim_compat import element_id_value
 from Autodesk.Revit.UI import IExternalEventHandler, ExternalEvent
 import traceback
 import os
@@ -803,7 +804,7 @@ def get_active_view_clashes(doc):
         for clash in clashes:
             if clash.Id == mep_el.Id: continue
                 
-            pair_key = tuple(sorted([mep_el.Id.IntegerValue, clash.Id.IntegerValue]))
+            pair_key = tuple(sorted([element_id_value(mep_el.Id), element_id_value(clash.Id)]))
             if pair_key in processed_pairs: continue
                 
             processed_pairs.add(pair_key)
