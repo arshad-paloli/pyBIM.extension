@@ -1,3 +1,13 @@
+# pyBIM v1.3.1 Update
+
+### Updates window
+* **Help > Update** now opens a pyBIM window: what is new on top, earlier versions open on click.
+* It says when you are **already up to date**.
+
+### View Transfer 1.3.0
+* The window title shows the version, with the pyBIM footer under it.
+
+---
 # pyBIM v1.3.0 Update
 
 ### New: View Transfer
