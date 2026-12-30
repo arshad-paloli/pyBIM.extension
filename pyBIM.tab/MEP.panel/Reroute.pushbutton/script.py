@@ -5,6 +5,7 @@ import System
 import System.Diagnostics
 from System.Collections.Generic import List
 from pyrevit import revit, DB, forms
+import pybim_theme
 from pybim_compat import element_id_value
 from Autodesk.Revit.UI import IExternalEventHandler, ExternalEvent
 import traceback
@@ -582,7 +583,7 @@ class ClearHighlightHandler(IExternalEventHandler):
 
 class ClashManagerUI(forms.WPFWindow):
     def __init__(self, xaml_source, clash_data):
-        forms.WPFWindow.__init__(self, xaml_source)
+        pybim_theme.load(self, xaml_source)
         self._is_syncing = False
         self.all_clashes = clash_data
         self.clash_list.ItemsSource = clash_data

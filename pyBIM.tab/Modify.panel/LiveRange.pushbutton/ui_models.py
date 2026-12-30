@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from pyrevit import forms, revit, DB
+import pybim_theme
 import clr
 import os
 import System  # NEW: Imported for Environment.TickCount
@@ -20,7 +21,7 @@ from System.Windows.Media.Imaging import BitmapImage, BitmapCacheOption
 # ---------------------------------------------------------
 class Mini3DWindow(forms.WPFWindow):
     def __init__(self, xaml_file_name, swm, swm3d, model_elements, bounds):
-        super(self.__class__, self).__init__(xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         self.SWM = swm
         self.SWM3D = swm3d
 
@@ -243,7 +244,7 @@ class Mini3DWindow(forms.WPFWindow):
 # ---------------------------------------------------------
 class ViewRangeWindow(forms.WPFWindow):
     def __init__(self, xaml_file_name):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
 
         self.doc = revit.doc
         self.uiapp = __revit__

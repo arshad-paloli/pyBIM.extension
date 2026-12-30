@@ -1,3 +1,12 @@
+# pyBIM v1.5.0 Update
+
+### Light and dark themes
+* New **pyBIM Info > Settings** button: choose **Light**, **Dark** or **Same as Revit**.
+* Every pyBIM window follows it, including **View Transfer** (restart Revit to get its update).
+* All tools now share the flat pyBIM design.
+
+---
+
 # pyBIM v1.4.0 Update
 
 ### New light design

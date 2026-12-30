@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 from pyrevit import revit, DB, forms
+import pybim_theme
 import wpf
 from System.Windows.Media.Imaging import BitmapImage
 from pybim_compat import load_bitmap
@@ -42,7 +43,7 @@ class SheetOption(object):
 
 class VAlignUI(forms.WPFWindow):
     def __init__(self, xaml_file_name):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         
         # 1. Load the Icon dynamically
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')

@@ -33,3 +33,17 @@ Go to **pyBIM tab → Help → Update**, then reload pyRevit. Alternatively run 
 |---|---|
 | `invalid scp-style path` | The URL was pasted with markdown characters. Use the plain URL from step 2. |
 | `... exists and is not an empty directory` | pyBIM is already installed or partially copied. Update it, or delete `%APPDATA%\pyRevit\Extensions\pyBIM.extension` and install again. |
+
+## Adding a new tool
+
+Every pyBIM window follows the theme set in **pyBIM Info > Settings** (light, dark or the same as Revit). In a new tool, write the XAML with light colours and load it through the theme:
+
+```python
+import pybim_theme
+
+class MyWindow(forms.WPFWindow):
+    def __init__(self):
+        pybim_theme.load(self, script.get_bundle_file("ui.xaml"))
+```
+
+For colours set from Python use `pybim_theme.brush("text")`, `brush("accent")` and so on.

@@ -5,6 +5,7 @@ __doc__ = "Launch the ISO 19650 Project Setup UI."
 import os
 import traceback
 from pyrevit import revit, DB, forms
+import pybim_theme
 import constants 
 
 # 1. Define the path to the XAML file
@@ -14,7 +15,7 @@ XAML_FILE = os.path.join(SCRIPT_DIR, "UI_FullSetup.xaml")
 # 2. Create the Window Class
 class SetupWindow(forms.WPFWindow):
     def __init__(self, xaml_file_name):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         
     def btnCancel_Click(self, sender, e):
         self.Close()

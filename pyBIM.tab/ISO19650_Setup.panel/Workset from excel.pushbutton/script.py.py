@@ -1,5 +1,6 @@
 import clr
 from pyrevit import revit, DB, forms, script
+import pybim_theme
 import xlrd 
 
 doc = revit.doc
@@ -20,7 +21,7 @@ XAML_UI = """
 
 class WorksetCreatorWindow(forms.WPFWindow):
     def __init__(self):
-        forms.WPFWindow.__init__(self, XAML_UI, literal_string=True)
+        pybim_theme.load(self, XAML_UI, literal_string=True)
         
     def RunScript(self, sender, args):
         self.Close()

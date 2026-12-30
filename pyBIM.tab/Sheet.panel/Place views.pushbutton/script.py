@@ -4,6 +4,7 @@ import sys
 import clr
 from System import Double
 from pyrevit import revit, DB, forms
+import pybim_theme
 import wpf
 from System.Windows.Media.Imaging import BitmapImage
 from System.Windows.Media import Brushes
@@ -146,7 +147,7 @@ def get_title_blocks(document):
 # -----------------------------
 class GridUI(forms.WPFWindow):
     def __init__(self, xaml_file_name, owner_window):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         self.Owner = owner_window
         
         grid_options = [
@@ -189,7 +190,7 @@ class GridUI(forms.WPFWindow):
 # -----------------------------
 class CreateSheetUI(forms.WPFWindow):
     def __init__(self, xaml_file_name, owner_window):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         self.Owner = owner_window
         
         t_blocks = get_title_blocks(doc)
@@ -241,7 +242,7 @@ class CreateSheetUI(forms.WPFWindow):
 # -----------------------------
 class ViewPlacerUI(forms.WPFWindow):
     def __init__(self, xaml_file_name):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         if os.path.exists(icon_path):

@@ -38,6 +38,7 @@ except Exception:
 
 # pyRevit
 from pyrevit import revit, script, forms
+import pybim_theme
 
 doc = revit.doc
 uidoc = revit.uidoc
@@ -55,7 +56,7 @@ class ReportItem(object):
 # --- UI CLASSES ---
 class ConfigForm(forms.WPFWindow):
     def __init__(self, xaml_file_name, selected_count=0):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         
         # Inject the Absolute Image Path using a different file name to avoid pyRevit lock
         script_dir = os.path.dirname(__file__)
@@ -107,7 +108,7 @@ class ConfigForm(forms.WPFWindow):
 
 class ResultsForm(forms.WPFWindow):
     def __init__(self, xaml_file_name, report_data):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         self.results_grid.ItemsSource = report_data
         self.lbl_subtitle.Text = "Successfully modified {} elements.".format(len(report_data))
 

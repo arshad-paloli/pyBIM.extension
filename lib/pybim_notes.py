@@ -12,6 +12,7 @@ import os
 import re
 
 from pyrevit import forms
+import pybim_theme
 from System.Windows import FontWeights, TextWrapping, Thickness, Visibility
 from System.Windows.Controls import DockPanel, Dock, Expander, StackPanel, TextBlock
 from System.Windows.Documents import Run
@@ -90,7 +91,7 @@ def _fill(panel, lines):
 
 class NotesWindow(forms.WPFWindow):
     def __init__(self, status, good, offer_reload, offer_again):
-        forms.WPFWindow.__init__(self, os.path.join(LIB_DIR, 'pybim_notes.xaml'))
+        pybim_theme.load(self, os.path.join(LIB_DIR, 'pybim_notes.xaml'))
         self.reload_wanted = False
         self.again_wanted = False
         all_releases = releases()

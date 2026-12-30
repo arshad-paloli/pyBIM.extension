@@ -15,6 +15,7 @@ import shutil
 import tempfile
 
 from pyrevit import revit, DB, forms, script
+import pybim_theme
 from System.Windows import FontWeights
 
 from dtracer import builder, engine_client, settings, ai_keys
@@ -55,7 +56,7 @@ DEFAULTS = {
 
 class OptionsWindow(forms.WPFWindow):
     def __init__(self, xaml_path, src_path, style_names, guesses, last):
-        forms.WPFWindow.__init__(self, xaml_path)
+        pybim_theme.load(self, xaml_path)
         try:                                # never taller than the screen's work area
             import System.Windows
             self.MaxHeight = System.Windows.SystemParameters.WorkAreaHeight

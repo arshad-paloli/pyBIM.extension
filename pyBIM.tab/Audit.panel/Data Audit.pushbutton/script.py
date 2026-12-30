@@ -18,6 +18,7 @@ if current_dir not in sys.path:
     sys.path.append(current_dir)
 
 from pyrevit import revit, DB, forms
+import pybim_theme
 from Autodesk.Revit.UI import IExternalEventHandler, ExternalEvent
 
 import audit_rules
@@ -274,7 +275,7 @@ class NeoMessage(forms.WPFWindow):
     """
 
     def __init__(self, xaml_path, title, message, icon="!", owner=None):
-        forms.WPFWindow.__init__(self, xaml_path)
+        pybim_theme.load(self, xaml_path)
         try:
             self.msgTitle.Text = title
             self.msgBody.Text = message
@@ -305,7 +306,7 @@ class NeoMessage(forms.WPFWindow):
 # ==========================================
 class AuditWindow(forms.WPFWindow):
     def __init__(self, xaml_file_name, results):
-        forms.WPFWindow.__init__(self, xaml_file_name)
+        pybim_theme.load(self, xaml_file_name)
         self.all_results = results
         self._syncing = False
         # Bound now, while the script scope is alive. Every one of these is

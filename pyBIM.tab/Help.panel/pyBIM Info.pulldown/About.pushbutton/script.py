@@ -2,6 +2,7 @@
 import os
 
 from pyrevit import forms
+import pybim_theme
 import pybim_notes
 
 __title__ = "About pyBIM"
@@ -10,7 +11,7 @@ __author__ = "Arshad Paloli"
 
 class AboutWindow(forms.WPFWindow):
     def __init__(self):
-        forms.WPFWindow.__init__(self, os.path.join(os.path.dirname(__file__), 'about.xaml'))
+        pybim_theme.load(self, os.path.join(os.path.dirname(__file__), 'about.xaml'))
         self.show_notes = False
         self.version.Text = pybim_notes.current_version()    # from CHANGELOG.md
         self.developer.Text = __author__

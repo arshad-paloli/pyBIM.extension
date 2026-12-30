@@ -16,6 +16,7 @@ from pybim_compat import load_bitmap, element_id_value
 from System.Collections.Generic import List
 from System.Data import DataTable
 from pyrevit import forms
+import pybim_theme
 
 from Autodesk.Revit.DB import (FilteredElementCollector, BuiltInCategory, BuiltInParameter,
                                ElementMulticategoryFilter, ElementIntersectsSolidFilter, 
@@ -75,7 +76,7 @@ class ActionEventHandler(IExternalEventHandler):
 # ---------------------------------------------------------
 class ReportWindow(forms.WPFWindow):
     def __init__(self, xaml_file_path, report_data):
-        forms.WPFWindow.__init__(self, xaml_file_path)
+        pybim_theme.load(self, xaml_file_path)
         self.report_data = report_data
         self.table = None
         
@@ -323,7 +324,7 @@ class ReportWindow(forms.WPFWindow):
 # ---------------------------------------------------------
 class NeomorphicWindow(forms.WPFWindow):
     def __init__(self, xaml_file_path):
-        forms.WPFWindow.__init__(self, xaml_file_path)
+        pybim_theme.load(self, xaml_file_path)
         self.populate_mep_categories()
 
         if os.path.exists(ICON_PATH):
@@ -343,7 +344,7 @@ class NeomorphicWindow(forms.WPFWindow):
                 cb.Content = "{} ({})".format(name, count)
                 cb.Tag = bic
                 cb.IsChecked = True
-                cb.Foreground = bc.ConvertFromString("#334155")
+                cb.Foreground = pybim_theme.brush('text')
                 cb.Margin = Thickness(0, 4, 0, 4)
                 self.spMepList.Children.Add(cb)
                 
