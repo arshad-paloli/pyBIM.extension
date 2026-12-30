@@ -2,6 +2,7 @@
 layout:
   - Help
   - Audit
+  - Detail Tracer
   - ISO19650_Setup
   - MEP
   - Modify

@@ -1,3 +1,16 @@
+# pyBIM v1.3.0 Update
+
+### New: View Transfer
+* Transfers views, with their model elements, annotations and view settings, from one open project to another. Finish Transfer keeps the result, Cancel Transfer removes it.
+* Finish, Cancel and Report are small stacked buttons.
+* **Restart Revit after updating.** View Transfer is installed during the reload and appears the next time Revit starts. If Revit asks about an unsigned add-in, choose **Always Load**.
+* Tested in Revit 2025. Not yet tested in Revit 2024 and 2026.
+
+### New: Detail Tracer
+* **Setup Engine** and **Trace to Detail** are now in the pyBIM tab. Run Setup Engine once on each PC (needs Python 3.10 - 3.12).
+* If you installed the separate DetailTracer extension before, turn it off or remove it so the tools are not listed twice.
+
+---
 # pyBIM v1.2.0 Update
 
 ### ✅ Revit 2025 and 2026 Support

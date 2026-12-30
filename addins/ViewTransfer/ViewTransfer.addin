@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>View Transfer</Name>
+    <Assembly>ViewTransfer\ViewTransfer.dll</Assembly>
+    <AddInId>8D3C5B1E-6F2A-4C7B-9E41-2A7F0B6D5C13</AddInId>
+    <FullClassName>ViewTransfer.App</FullClassName>
+    <VendorId>pyBIM</VendorId>
+    <VendorDescription>pyBIM - Arshad P</VendorDescription>
+  </AddIn>
+</RevitAddIns>

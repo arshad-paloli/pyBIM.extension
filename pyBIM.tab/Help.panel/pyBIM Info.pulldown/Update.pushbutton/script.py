@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from pyrevit import script, forms
+from pyrevit import script, forms, HOST_APP
 import subprocess
 import os
 import io
@@ -41,8 +41,16 @@ def update_extension():
                 output.print_md(changelog_content)
             # ------------------------------------------
 
+            note = ""
+            try:
+                import pybim_addins
+                if pybim_addins.sync_view_transfer(HOST_APP.version):
+                    note = "\n\nView Transfer was updated: restart Revit to use it."
+            except Exception as e:
+                note = "\n\nView Transfer was not updated: {}".format(e)
+
             result = forms.alert(
-                "pyBIM Extension updated successfully!\n\nReload pyRevit to apply changes?",
+                "pyBIM Extension updated successfully!" + note + "\n\nReload pyRevit to apply changes?",
                 title="Update Successful",
                 options=["Yes, Reload", "No, I will reload later"]
             )

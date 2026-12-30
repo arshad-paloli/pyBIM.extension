@@ -1,3 +1,8 @@
+## Tools added in v1.3.0
+| Tool | Where | Notes |
+|---|---|---|
+| View Transfer | pyBIM tab, View Transfer panel | Installed automatically for your Revit version. Restart Revit once after installing or updating. |
+| Detail Tracer | pyBIM tab, Detail Tracer panel | Run **Setup Engine** once (needs Python 3.10 - 3.12). The optional AI step uses your own key, stored on your PC only. |
 ## 📥 Installation
 
 To ensure the built-in update tool and startup notifications function correctly, this extension must be installed via the Command Line. This links your local folder to GitHub so you can receive automatic updates.
