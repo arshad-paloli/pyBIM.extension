@@ -1,3 +1,14 @@
+# pyBIM v1.6.0 Update
+
+### Dark theme that matches Revit
+* The dark theme uses Revit's own dark colours.
+* Fixed unreadable text in lists, tables and the Updates window.
+
+### Update only when you choose
+* **pyBIM Info > Update** now shows what is in a new version and installs it only when you click **Update now**. Until then you keep your current version.
+
+---
+
 # pyBIM v1.5.0 Update
 
 ### Light and dark themes

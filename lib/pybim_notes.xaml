@@ -126,6 +126,8 @@
                     <Button x:Name="btnClose" Content="Close" Style="{StaticResource SoftButton}" />
                     <Button x:Name="btnAgain" Content="Check again" Style="{StaticResource SoftButton}" Margin="8,0,0,0"
                             Visibility="Collapsed" />
+                    <Button x:Name="btnUpdate" Content="Update now" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
+                            Visibility="Collapsed" />
                     <Button x:Name="btnReload" Content="Reload now" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
                             Visibility="Collapsed" />
                 </StackPanel>

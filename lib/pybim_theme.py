@@ -25,14 +25,14 @@ PALETTES = {
         'accent': '#2F5BEA', 'accentsoft': '#EDF2FF',
         'danger': '#C8452F', 'dangersoft': '#FDF0EE', 'ok': '#067647', 'oksoft': '#ECFDF3',
     },
+    # sampled from Revit's own dark theme
     'dark': {
-        'bg': '#13161C', 'surface': '#1B1F27', 'soft': '#242A34', 'line': '#2F3642',
-        'text': '#F2F4F7', 'muted': '#A3ADBD', 'faint': '#7C879A',
-        'accent': '#5B7CFA', 'accentsoft': '#26335C',
-        'danger': '#FF8A75', 'dangersoft': '#44251F', 'ok': '#75E0A7', 'oksoft': '#12332A',
+        'bg': '#2C3440', 'surface': '#3B4453', 'soft': '#434D5E', 'line': '#556073',
+        'text': '#F5F5F5', 'muted': '#C8CFD9', 'faint': '#9DA7B6',
+        'accent': '#0696D7', 'accentsoft': '#1F5573',
+        'danger': '#FF9C8A', 'dangersoft': '#5A3C3F', 'ok': '#7FE3B0', 'oksoft': '#2E4C47',
     },
 }
-
 CHOICES = ('light', 'dark', 'revit')
 SETTING = os.path.join(os.getenv('APPDATA', ''), 'pyBIM', 'theme.txt')
 
@@ -174,14 +174,58 @@ def _control_styles(theme):
     return XamlReader.Parse(xaml)
 
 
+def _system_colours(window, theme):
+    """Windows' own control styles (grids, lists) take their text colour from these."""
+    from System.Windows import SystemColors
+    for key, name in ((SystemColors.ControlTextBrushKey, 'text'),
+                      (SystemColors.WindowTextBrushKey, 'text'),
+                      (SystemColors.ControlBrushKey, 'surface'),
+                      (SystemColors.WindowBrushKey, 'surface'),
+                      (SystemColors.GrayTextBrushKey, 'faint'),
+                      (SystemColors.HighlightBrushKey, 'accentsoft'),
+                      (SystemColors.HighlightTextBrushKey, 'text'),
+                      (SystemColors.InactiveSelectionHighlightBrushKey, 'accentsoft'),
+                      (SystemColors.InactiveSelectionHighlightTextBrushKey, 'text')):
+        window.Resources[key] = brush(name, theme)
+
+
+def _pyrevit_colours(window, theme):
+    """pyRevit gives its windows a light palette and picks text colours from it."""
+    for key in list(window.Resources.Keys):
+        name = u'{}'.format(key)
+        if not (name.startswith('pyRevit') and name.endswith('Brush')):
+            continue
+        if 'Foreground' in name or 'Text' in name:
+            role = 'text'
+        elif 'Border' in name:
+            role = 'line'
+        elif 'Accent' in name:
+            role = 'accent'
+        elif 'Hover' in name or 'Select' in name:
+            role = 'accentsoft'
+        elif 'Background' in name:
+            role = 'surface'
+        else:
+            continue
+        window.Resources[key] = brush(role, theme)
+    # undo the text colours pyRevit chose against its light palette
+    managed = getattr(window, '_contrast_managed', None) or {}
+    for element, contrast_style in list(managed.items()):
+        if element.Style is contrast_style:
+            element.Style = contrast_style.BasedOn
+    managed.clear()
+
+
 def style(window, theme=None):
     """Themed default controls and text colour for a window that is already loaded."""
     theme = theme or current()
+    _system_colours(window, theme)
+    if theme == 'dark':
+        _pyrevit_colours(window, theme)
     window.Resources.MergedDictionaries.Add(_control_styles(theme))
     window.Foreground = brush('text', theme)
     if not window.AllowsTransparency:          # an ordinary window with a title bar
         window.Background = brush('bg', theme)
-
 
 def load(window, source, literal_string=False, **kwargs):
     """Use in place of forms.WPFWindow.__init__(window, source)."""
