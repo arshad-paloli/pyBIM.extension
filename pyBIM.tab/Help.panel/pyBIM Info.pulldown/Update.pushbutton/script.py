@@ -56,9 +56,13 @@ def update_extension():
     if restart:
         status += u"\nView Transfer was updated: restart Revit to use it."
 
-    if pybim_notes.show(status + problem, good=not problem, offer_reload=updated):
+    choice = pybim_notes.show(status + problem, good=not problem, offer_reload=updated,
+                              offer_again=not updated)
+    if choice == 'reload':
         from pyrevit.loader.sessionmgr import reload_pyrevit
         reload_pyrevit()
+    elif choice == 'again':
+        update_extension()
 
 
 if __name__ == '__main__':

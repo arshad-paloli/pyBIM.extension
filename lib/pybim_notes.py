@@ -53,7 +53,7 @@ def _brush(colour):
     return BrushConverter().ConvertFromString(colour)
 
 
-def _block(text, size=12, colour='#4A5568', bold=False, margin=(0, 0, 0, 0)):
+def _block(text, size=12, colour='#667085', bold=False, margin=(0, 0, 0, 0)):
     """A wrapped line; **words** are bold and `words` lose their backticks."""
     block = TextBlock()
     block.TextWrapping = TextWrapping.Wrap
@@ -67,7 +67,7 @@ def _block(text, size=12, colour='#4A5568', bold=False, margin=(0, 0, 0, 0)):
             run = Run(part)
             if index % 2:
                 run.FontWeight = FontWeights.SemiBold
-                run.Foreground = _brush('#2D3748')
+                run.Foreground = _brush('#101828')
             block.Inlines.Add(run)
     return block
 
@@ -75,11 +75,11 @@ def _block(text, size=12, colour='#4A5568', bold=False, margin=(0, 0, 0, 0)):
 def _fill(panel, lines):
     for kind, text in lines:
         if kind == 'head':
-            panel.Children.Add(_block(text, 12.5, '#2D3748', True, (0, 8, 0, 4)))
+            panel.Children.Add(_block(text, 12.5, '#101828', True, (0, 8, 0, 4)))
         elif kind == 'item':
             row = DockPanel()
             row.Margin = Thickness(2, 2, 0, 2)
-            dot = _block(u'\u2022', 12, '#3D7BE0', True, (0, 0, 8, 0))
+            dot = _block(u'\u2022', 12, '#2F5BEA', True, (0, 0, 8, 0))
             DockPanel.SetDock(dot, Dock.Left)
             row.Children.Add(dot)
             row.Children.Add(_block(text))
@@ -89,23 +89,24 @@ def _fill(panel, lines):
 
 
 class NotesWindow(forms.WPFWindow):
-    def __init__(self, status, good, offer_reload):
+    def __init__(self, status, good, offer_reload, offer_again):
         forms.WPFWindow.__init__(self, os.path.join(LIB_DIR, 'pybim_notes.xaml'))
         self.reload_wanted = False
+        self.again_wanted = False
         all_releases = releases()
         self.subtitle.Text = u'Installed version {}'.format(current_version())
 
         if status:
             self.banner.Visibility = Visibility.Visible
-            self.banner.Background = _brush('#DFF3E6' if good else '#FBE6E1')
-            self.bannerText.Foreground = _brush('#1E7A46' if good else '#C8452F')
+            self.banner.Background = _brush('#ECFDF3' if good else '#FDF0EE')
+            self.bannerText.Foreground = _brush('#067647' if good else '#C8452F')
             self.bannerText.Text = status
         if offer_reload:
             self.btnReload.Visibility = Visibility.Visible
 
         if all_releases:
             version, lines = all_releases[0]
-            self.current.Children.Add(_block(u"What's new in v{}".format(version), 15, '#3D7BE0', True))
+            self.current.Children.Add(_block(u"What's new in v{}".format(version), 15, '#101828', True))
             _fill(self.current, lines)
         else:
             self.current.Children.Add(_block(u'No release notes were found.'))
@@ -115,7 +116,12 @@ class NotesWindow(forms.WPFWindow):
             _fill(body, lines)
             expander = Expander()
             expander.Style = self.FindResource('VersionExpander')
-            expander.Header = _block(u'pyBIM v{}'.format(version), 13, '#2D3748', True)
+            # The first heading of a version says what it was about.
+            topics = [text for kind, text in lines if kind == 'head']
+            title = u'v{}'.format(version)
+            if topics:
+                title += u'   ' + topics[0]
+            expander.Header = _block(title, 12.5, '#101828', True)
             expander.Content = body
             self.previous.Children.Add(expander)
         if len(all_releases) < 2:
@@ -124,6 +130,9 @@ class NotesWindow(forms.WPFWindow):
         self.btnClose.Click += self._close
         self.btnX.Click += self._close
         self.btnReload.Click += self._reload
+        if offer_again:
+            self.btnAgain.Visibility = Visibility.Visible
+        self.btnAgain.Click += self._again
         self.titlebar.MouseLeftButtonDown += self._drag
 
     def _close(self, sender, args):
@@ -133,6 +142,10 @@ class NotesWindow(forms.WPFWindow):
         self.reload_wanted = True
         self.Close()
 
+    def _again(self, sender, args):
+        self.again_wanted = True
+        self.Close()
+
     def _drag(self, sender, args):
         try:
             self.DragMove()
@@ -140,8 +153,10 @@ class NotesWindow(forms.WPFWindow):
             pass                            # the button was already released
 
 
-def show(status=None, good=True, offer_reload=False):
-    """Show the window. True when the user chose Reload now."""
-    window = NotesWindow(status, good, offer_reload)
+def show(status=None, good=True, offer_reload=False, offer_again=False):
+    """Show the window. Returns 'reload', 'again' or None, for the button used."""
+    window = NotesWindow(status, good, offer_reload, offer_again)
     window.show_dialog()
-    return window.reload_wanted
+    if window.reload_wanted:
+        return 'reload'
+    return 'again' if window.again_wanted else None

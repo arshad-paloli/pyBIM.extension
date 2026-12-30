@@ -1,3 +1,11 @@
+# pyBIM v1.4.0 Update
+
+### New light design
+* **View Transfer** has a new window: **From / To** cards, view type tabs with counts, on/off switches and a button that shows how many views will transfer. Restart Revit to get it.
+* **Help > About pyBIM** and **Help > Update** use the same design, and Updates has a **Check again** button.
+
+---
+
 # pyBIM v1.3.2 Update
 
 ### About window
