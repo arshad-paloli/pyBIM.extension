@@ -1,3 +1,11 @@
+# pyBIM v1.6.1 Update
+
+### View Transfer stays after Reload
+* Fixed **View Transfer** disappearing from the pyBIM tab after a pyRevit reload.
+* Restart Revit once after updating to get the fix.
+
+---
+
 # pyBIM v1.6.0 Update
 
 ### Dark theme that matches Revit
