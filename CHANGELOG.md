@@ -1,3 +1,10 @@
+# pyBIM v1.3.2 Update
+
+### About window
+* **Help > About pyBIM** has the pyBIM style, with a **What's new** button.
+
+---
+
 # pyBIM v1.3.1 Update
 
 ### Updates window
