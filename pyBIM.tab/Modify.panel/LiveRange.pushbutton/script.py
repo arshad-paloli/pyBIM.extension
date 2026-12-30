@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# the window stays open after the script ends, so keep its Python engine alive
+__persistentengine__ = True
+
 import os
 import sys
 from pyrevit import forms, revit, DB

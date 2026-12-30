@@ -1,3 +1,6 @@
+# the window stays open after the script ends, so keep its Python engine alive
+__persistentengine__ = True
+
 import sys
 import os
 import clr
@@ -21,7 +24,8 @@ import pybim_theme
 from Autodesk.Revit.DB import (FilteredElementCollector, BuiltInCategory, BuiltInParameter,
                                ElementMulticategoryFilter, ElementIntersectsSolidFilter, 
                                Transaction, ElementId, XYZ, Line, Arc, CurveArray,
-                               Options, Solid, GeometryInstance, SolidUtils, RevitLinkInstance)
+                               Options, Solid, GeometryInstance, SolidUtils, RevitLinkInstance,
+                               ViewDetailLevel, BooleanOperationsUtils, BooleanOperationsType)
 from Autodesk.Revit.UI import IExternalEventHandler, ExternalEvent
 
 # Initial global fetch for the first window
@@ -48,6 +52,99 @@ MEP_CAT_MAP = {
     BuiltInCategory.OST_CableTrayFitting: "Cable Tray Fittings",
     BuiltInCategory.OST_MechanicalEquipment: "Mech Equipment"
 }
+
+def get_solid(element):
+    """Largest solid of an element. Fine detail: pipes and ducts are only lines otherwise."""
+    options = Options()
+    options.DetailLevel = ViewDetailLevel.Fine
+    solids = []
+
+    def walk(geometry):
+        for item in geometry:
+            if isinstance(item, Solid) and item.Volume > 0:
+                solids.append(item)
+            elif isinstance(item, GeometryInstance):
+                walk(item.GetInstanceGeometry())
+
+    geometry = element.get_Geometry(options)
+    if geometry:
+        walk(geometry)
+    return max(solids, key=lambda x: x.Volume) if solids else None
+
+
+def overlap_points(mep, host):
+    """Points outlining the part of the MEP element that is inside the wall or floor."""
+    mep_solid, host_solid = get_solid(mep), get_solid(host)
+    if mep_solid is None or host_solid is None:
+        return []
+    overlap = BooleanOperationsUtils.ExecuteBooleanOperation(
+        mep_solid, host_solid, BooleanOperationsType.Intersect)
+    if overlap is None or overlap.Volume <= 1e-9:
+        return []
+    points = []
+    for edge in overlap.Edges:
+        points.extend(edge.Tessellate())
+    return points
+
+
+def round_diameter(mep):
+    """Outside diameter in feet of a round pipe, duct or conduit, else 0."""
+    for bip in (BuiltInParameter.RBS_PIPE_OUTER_DIAMETER,
+                BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM,
+                BuiltInParameter.RBS_CURVE_DIAMETER_PARAM):
+        param = mep.get_Parameter(bip)
+        if param and param.HasValue and param.AsDouble() > 0:
+            return param.AsDouble()
+    return 0.0
+
+
+def is_vertical(mep):
+    curve = getattr(mep.Location, 'Curve', None)
+    if not isinstance(curve, Line):
+        return False
+    return abs(curve.Direction.Z) > 0.99
+
+
+def create_opening(doc, mep, host, offset):
+    """Cut an opening the size of the MEP element where it passes through the host."""
+    points = overlap_points(mep, host)
+    if not points:
+        raise Exception("no overlap with the host any more")
+
+    category = element_id_value(host.Category.Id)
+    zs = [p.Z for p in points]
+
+    if category == int(BuiltInCategory.OST_Walls):
+        line = getattr(host.Location, 'Curve', None)
+        if not isinstance(line, Line):
+            raise Exception("curved walls are not supported")
+        start, along = line.GetEndPoint(0), line.Direction
+        us = [(p - start).DotProduct(along) for p in points]
+        u1, u2 = min(us) - offset, max(us) + offset
+        doc.Create.NewOpening(
+            host,
+            XYZ(start.X + along.X * u1, start.Y + along.Y * u1, min(zs) - offset),
+            XYZ(start.X + along.X * u2, start.Y + along.Y * u2, max(zs) + offset))
+        return
+
+    xs, ys = [p.X for p in points], [p.Y for p in points]
+    z = host.get_BoundingBox(None).Max.Z
+    profile = CurveArray()
+    diameter = round_diameter(mep)
+    if diameter > 0 and is_vertical(mep):
+        radius = diameter / 2.0 + offset
+        cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+        east, west = XYZ(cx + radius, cy, z), XYZ(cx - radius, cy, z)
+        profile.Append(Arc.Create(west, east, XYZ(cx, cy + radius, z)))
+        profile.Append(Arc.Create(east, west, XYZ(cx, cy - radius, z)))
+    else:
+        x1, x2 = min(xs) - offset, max(xs) + offset
+        y1, y2 = min(ys) - offset, max(ys) + offset
+        corners = [XYZ(x1, y1, z), XYZ(x2, y1, z), XYZ(x2, y2, z), XYZ(x1, y2, z)]
+        for i in range(4):
+            profile.Append(Line.CreateBound(corners[i], corners[(i + 1) % 4]))
+    doc.Create.NewOpening(host, profile, True)
+
 
 # ---------------------------------------------------------
 # Event Handler to allow Transactions from Modeless Windows
@@ -158,76 +255,15 @@ class ReportWindow(forms.WPFWindow):
             return None
 
     def execute_fix(self, row_view, offset_ft, safe_doc):
-        from Autodesk.Revit.DB import BuiltInCategory, BuiltInParameter, XYZ, Line, Arc, CurveArray
-        
-        mep_id = row_view.Row["MEP_ID_OBJ"]
-        host_id = row_view.Row["HOST_ID_OBJ"]
-        
         try:
-            mep = safe_doc.GetElement(mep_id)
-            host = safe_doc.GetElement(host_id)
-            bbox = mep.get_BoundingBox(None)
-            
-            if bbox:
-                # Wall Opening (Always Rectangular via Native API)
-                if element_id_value(host.Category.Id) == int(BuiltInCategory.OST_Walls):
-                    min_pt = XYZ(bbox.Min.X - offset_ft, bbox.Min.Y - offset_ft, bbox.Min.Z - offset_ft)
-                    max_pt = XYZ(bbox.Max.X + offset_ft, bbox.Max.Y + offset_ft, bbox.Max.Z + offset_ft)
-                    safe_doc.Create.NewOpening(host, min_pt, max_pt)
-                    row_view.Row["Status"] = "Fixed (Opening Created)"
-                    
-                # Floor Opening (Capable of Circular Geometry)
-                elif element_id_value(host.Category.Id) == int(BuiltInCategory.OST_Floors):
-                    host_bbox = host.get_BoundingBox(None)
-                    z_val = host_bbox.Max.Z if host_bbox else bbox.Min.Z
-                    
-                    is_round = False
-                    diameter = 0.0
-                    try:
-                        diam_param = mep.get_Parameter(BuiltInParameter.RBS_CURVE_DIAMETER_PARAM)
-                        if diam_param and diam_param.HasValue:
-                            diameter = diam_param.AsDouble() + (2.0 * offset_ft)
-                            is_round = True
-                    except Exception:
-                        pass
-                
-                    curve_array = CurveArray()
-                    center_pt = XYZ((bbox.Min.X + bbox.Max.X)/2.0, (bbox.Min.Y + bbox.Max.Y)/2.0, z_val)
-                    
-                    if is_round and diameter > 0:
-                        radius = diameter / 2.0
-                        p1 = XYZ(center_pt.X - radius, center_pt.Y, z_val)
-                        p2 = XYZ(center_pt.X + radius, center_pt.Y, z_val)
-                        pt_on_arc1 = XYZ(center_pt.X, center_pt.Y + radius, z_val)
-                        pt_on_arc2 = XYZ(center_pt.X, center_pt.Y - radius, z_val)
-                        
-                        arc1 = Arc.Create(p1, p2, pt_on_arc1)
-                        arc2 = Arc.Create(p2, p1, pt_on_arc2)
-                        curve_array.Append(arc1)
-                        curve_array.Append(arc2)
-                    else:
-                        min_x = bbox.Min.X - offset_ft
-                        max_x = bbox.Max.X + offset_ft
-                        min_y = bbox.Min.Y - offset_ft
-                        max_y = bbox.Max.Y + offset_ft
-                        
-                        p1 = XYZ(min_x, min_y, z_val)
-                        p2 = XYZ(max_x, min_y, z_val)
-                        p3 = XYZ(max_x, max_y, z_val)
-                        p4 = XYZ(min_x, max_y, z_val)
-                        
-                        curve_array.Append(Line.CreateBound(p1, p2))
-                        curve_array.Append(Line.CreateBound(p2, p3))
-                        curve_array.Append(Line.CreateBound(p3, p4))
-                        curve_array.Append(Line.CreateBound(p4, p1))
-                    
-                    safe_doc.Create.NewOpening(host, curve_array, True)
-                    row_view.Row["Status"] = "Fixed (Opening Created)"
+            mep = safe_doc.GetElement(row_view.Row["MEP_ID_OBJ"])
+            host = safe_doc.GetElement(row_view.Row["HOST_ID_OBJ"])
+            create_opening(safe_doc, mep, host, offset_ft)
+            row_view.Row["Status"] = "Fixed (Opening Created)"
+            return True
         except Exception as ex:
-            try:
-                row_view.Row["Status"] = "Failed: " + ex.Message
-            except:
-                row_view.Row["Status"] = "Fix Failed"
+            row_view.Row["Status"] = u"Failed: {}".format(getattr(ex, 'message', ex))
+            return False
 
     def BtnFixSingle_Click(self, sender, e):
         row_view = sender.DataContext
@@ -262,15 +298,16 @@ class ReportWindow(forms.WPFWindow):
             from pyrevit import forms
             t = Transaction(safe_doc, "Fix All Openings")
             t.Start()
-            count = 0
+            count = total = 0
             for i in range(self.table.DefaultView.Count):
                 row_view = self.table.DefaultView[i]
                 if "Clash" in row_view.Row["Status"] and row_view.Row["HostOrigin"] == "Local":
-                    self.execute_fix(row_view, off, safe_doc)
-                    count += 1
+                    total += 1
+                    if self.execute_fix(row_view, off, safe_doc):
+                        count += 1
             t.Commit()
             self.ReportDataGrid.Items.Refresh()
-            forms.alert("Attempted to fix {} clashes.".format(count), title="Success")
+            forms.alert("Created {} of {} openings. Any that failed say why in the Status column.".format(count, total), title="MEP Openings")
             
         self.run_in_revit(fix_all_action)
 
@@ -352,27 +389,13 @@ class NeomorphicWindow(forms.WPFWindow):
             forms.alert("No MEP & HVAC elements found in the current active view.", exitscript=True)
             self.Close()
 
-    def get_solid(self, element):
-        geom_elem = element.get_Geometry(Options())
-        if geom_elem:
-            for geom_obj in geom_elem:
-                if isinstance(geom_obj, Solid) and geom_obj.Volume > 0:
-                    return geom_obj
-                elif isinstance(geom_obj, GeometryInstance):
-                    inst_geom = geom_obj.GetInstanceGeometry()
-                    for inst_obj in inst_geom:
-                        if isinstance(inst_obj, Solid) and inst_obj.Volume > 0:
-                            return inst_obj
-        return None
-
     def BtnExecute_Click(self, sender, e):
-        self.Hide()
-        
         selected_bics = [cb.Tag for cb in self.spMepList.Children if cb.IsChecked]
         if not selected_bics:
             forms.alert("Please select at least one MEP/HVAC category.")
-            self.Show()
             return
+
+        self.Hide()
             
         check_walls = self.chkWalls.IsChecked
         check_floors = self.chkFloors.IsChecked
@@ -402,7 +425,7 @@ class NeomorphicWindow(forms.WPFWindow):
             for idx, mep in enumerate(mep_elems):
                 if pb.cancelled: break
                 
-                mep_solid = self.get_solid(mep)
+                mep_solid = get_solid(mep)
                 if not mep_solid: continue
                 
                 clashing_locals = FilteredElementCollector(doc, List[ElementId]([h.Id for h in local_hosts])).WherePasses(ElementIntersectsSolidFilter(mep_solid)).ToElements() if local_hosts else []

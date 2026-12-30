@@ -1,3 +1,18 @@
+# pyBIM v1.7.0 Update
+
+### Update works without Git
+* **pyBIM Info > Update** no longer needs Git installed on the PC.
+* If Update showed "cannot find the file specified", update once with the **Update** button on the **pyRevit** tab, then restart Revit.
+
+### Tool fixes
+* **MEP Opening** finds pipes and sizes each opening to the part inside the wall or floor.
+* **Smart Rerouter** works with pipes again.
+* **Snap2Ceiling** opens again.
+* **Data Audit** and **Live Range** windows stay working while open.
+* Window title bars follow the dark theme.
+
+---
+
 # pyBIM v1.6.1 Update
 
 ### View Transfer stays after Reload

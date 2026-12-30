@@ -8,6 +8,9 @@ INCLUDED REQUIREMENTS:
 • MEP Spaces: Space Number, Space Name, Occupancy
 • Floors/Roofs: Fire Rating, LoadBearing, Combustible, ThermalTransmittance, OmniClass
 """
+# the window stays open after the script ends, so keep its Python engine alive
+__persistentengine__ = True
+
 import os
 import sys
 import clr

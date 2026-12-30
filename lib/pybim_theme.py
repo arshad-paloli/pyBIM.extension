@@ -216,6 +216,26 @@ def _pyrevit_colours(window, theme):
     managed.clear()
 
 
+def _title_bar(window, theme):
+    """Colour the Windows title bar of an ordinary window to match the theme."""
+    def apply(*_):
+        try:
+            from System.Windows.Interop import WindowInteropHelper
+            from pyrevit.labs import Common
+
+            def colorref(name):
+                value = PALETTES[theme][name].lstrip('#')
+                return int(value[4:6] + value[2:4] + value[0:2], 16)
+
+            hwnd = WindowInteropHelper(window).EnsureHandle()
+            Common.DwmApi.SetImmersiveDarkMode(hwnd, theme == 'dark')
+            Common.DwmApi.SetTitleBarColors(hwnd, colorref('bg'), colorref('text'))
+        except Exception:
+            pass    # older pyRevit or Windows: the title bar simply stays as it is
+    apply()
+    window.Loaded += apply
+
+
 def style(window, theme=None):
     """Themed default controls and text colour for a window that is already loaded."""
     theme = theme or current()
@@ -226,6 +246,7 @@ def style(window, theme=None):
     window.Foreground = brush('text', theme)
     if not window.AllowsTransparency:          # an ordinary window with a title bar
         window.Background = brush('bg', theme)
+        _title_bar(window, theme)
 
 def load(window, source, literal_string=False, **kwargs):
     """Use in place of forms.WPFWindow.__init__(window, source)."""

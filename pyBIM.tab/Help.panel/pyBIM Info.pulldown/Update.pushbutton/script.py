@@ -1,26 +1,8 @@
 # -*- coding: utf-8 -*-
 from pyrevit import script, forms, HOST_APP
-import subprocess
 import os
 
 __title__ = "Update pyBIM"
-
-
-def git(ext_dir, *arguments):
-    # Hide the black command prompt window
-    startupinfo = subprocess.STARTUPINFO()
-    startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    process = subprocess.Popen(
-        ['git'] + list(arguments),
-        cwd=ext_dir,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        startupinfo=startupinfo
-    )
-    stdout, stderr = process.communicate()
-    if process.returncode != 0:
-        raise Exception(stderr.decode('utf-8'))
-    return stdout.decode('utf-8', 'replace').strip()
 
 
 def update_extension():
@@ -31,11 +13,11 @@ def update_extension():
     if not os.path.exists(os.path.join(ext_dir, '.git')):
         forms.alert("Cannot update automatically.\n\nPlease install using the pyRevit CLI.", exitscript=True)
 
+    import pybim_git
     import pybim_notes
 
     try:
-        git(ext_dir, 'fetch', 'origin', 'main')
-        behind = int(git(ext_dir, 'rev-list', '--count', 'HEAD..origin/main'))
+        behind, notes = pybim_git.check(ext_dir)
     except Exception as e:
         forms.alert(u"Could not check for updates:\n{}".format(e), title="pyBIM Update")
         return
@@ -47,7 +29,6 @@ def update_extension():
             update_extension()
         return
 
-    notes = git(ext_dir, 'show', 'origin/main:CHANGELOG.md')
     found = pybim_notes.releases(notes)
     latest = found[0][0] if found else installed
     status = u"Version {} is available. You have v{} until you click Update now.".format(latest, installed)
@@ -57,10 +38,11 @@ def update_extension():
 
 def install(ext_dir):
     import pybim_addins
+    import pybim_git
     import pybim_notes
 
     try:
-        git(ext_dir, 'pull', '--ff-only', 'origin', 'main')
+        pybim_git.pull(ext_dir)
     except Exception as e:
         forms.alert(u"Update failed:\n{}".format(e), title="pyBIM Update")
         return

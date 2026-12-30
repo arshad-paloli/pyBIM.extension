@@ -139,7 +139,7 @@ class RerouteFailurePreprocessor(DB.IFailuresPreprocessor):
                     return DB.FailureProcessingResult.ProceedWithRollBack
                     
         if resolution_attempted:
-            return DB.FailureProcessingResult.ProceedWithResolution
+            return DB.FailureProcessingResult.ProceedWithCommit
             
         return DB.FailureProcessingResult.Continue
 
@@ -323,7 +323,7 @@ def attempt_reroute(doc, clash_item, fitting_symbol, clearance, reroute_clearanc
 
         mep_radius = 0.0
         if isinstance(mep_el, DB.Plumbing.Pipe):
-            param = mep_el.get_Parameter(DB.BuiltInParameter.RBS_PIPE_OUTSIDE_DIAMETER)
+            param = mep_el.get_Parameter(DB.BuiltInParameter.RBS_PIPE_OUTER_DIAMETER)
             if param: mep_radius = param.AsDouble() / 2.0
         elif isinstance(mep_el, DB.Mechanical.Duct):
             try:
